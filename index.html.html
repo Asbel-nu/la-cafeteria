@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafetería | Pedidos</title>
+  <style>
+    /* === Paleta cálida === */
+    :root{
+      --bg:#fff5f0;
+      --header:#f4c095;
+      --accent:#d67e4b;
+      --card:#fff1e8;
+      --text:#4a3c31;
+      --borde:#e6cfc1;
+      --btn:#d67e4b;
+      --btn-hover:#c76a3d;
+    }
+    *{box-sizing:border-box; margin:0; padding:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+    body{background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column;}
+    header{background:var(--header); padding:20px 16px; text-align:center; box-shadow:0 4px 10px #00000020;}
+    header h1{font-size:2rem;}
+    nav{margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;}
+    .tab-btn{padding:10px 16px; border:none; border-radius:12px; cursor:pointer; background:#fff8f5; color:var(--text); box-shadow:0 2px 6px #00000010; transition:.3s;}
+    .tab-btn.active{background:var(--accent); color:#fff; box-shadow:0 4px 12px #00000020;}
+    main.wrap{max-width:1100px; margin:20px auto; width:90%; flex:1;}
+    /* === Grid Productos === */
+    .grid{display:grid; gap:18px;}
+    .menu-grid{grid-template-columns: repeat(auto-fit,minmax(220px,1fr));}
+    .card{background:var(--card); border-radius:20px; padding:16px; box-shadow:0 8px 20px #00000010; transition:.3s;}
+    .card:hover{transform: translateY(-4px);}
+    .category{font-weight:700; margin-bottom:8px; font-size:1.1rem;}
+    .item{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--borde);}
+    .item:last-child{border-bottom:0;}
+    .item-name small{opacity:.7; font-size:.85rem;}
+    .controls{display:flex; align-items:center; gap:6px;}
+    .qty{width:50px; padding:6px; border-radius:10px; border:1px solid var(--borde);}
+    .add{background:var(--btn); border:none; padding:6px 12px; border-radius:12px; cursor:pointer; color:#fff; transition:.2s;}
+    .add:hover{background:var(--btn-hover);}
+    /* Carrito */
+    #cart{margin-bottom:10px;}
+    .cart-row{display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dotted var(--borde);}
+    .muted{opacity:.7;}
+    label{display:block; margin:6px 0 3px;}
+    input, select, textarea{width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--borde);}
+    textarea{min-height:60px;}
+    .submit{margin-top:10px; background:var(--btn); color:#fff; border:none; padding:12px; border-radius:16px; cursor:pointer; transition:.2s; width:100%;}
+    .submit:hover{background:var(--btn-hover);}
+    /* Tabla Admin */
+    table{width:100%; border-collapse:separate; border-spacing:0;}
+    th, td{padding:10px; text-align:left;}
+    thead th{position:sticky; top:0; background:var(--header);}
+    tbody tr{background:#fff;}
+    tbody tr+tr td{border-top:1px solid var(--borde);}
+    .pill{padding:4px 10px; border-radius:999px; font-size:.85rem; border:1px solid var(--borde);}
+    .pill.Pendiente{background:#ffe5b4;}
+    .pill.Preparando{background:#f4c095;}
+    .pill.Listo{background:#c9f0e8;}
+    .pill.Entregado{background:#eee;}
+    .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+    .btn{border:1px solid var(--borde); background:#fff; padding:8px 12px; border-radius:12px; cursor:pointer; transition:.2s;}
+    .btn:hover{background:var(--btn); color:#fff; border-color:var(--btn-hover);}
+    footer{padding:16px; text-align:center; font-size:.9rem; opacity:.8;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>☕🍪 Cafetería | Pedidos </h1>
+    <nav>
+      <button class="tab-btn active" data-tab="hacer">Hacer pedido</button>
+      <button class="tab-btn" data-tab="ver">Ver pedidos (Admin)</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- Hacer pedido -->
+    <section id="tab-hacer" class="grid" style="grid-template-columns:2fr 1fr; gap:20px;">
+      <!-- Menú -->
+      <div class="card">
+        <h2>Menú</h2>
+        <div class="grid menu-grid">
+          <!-- Bebidas calientes -->
+          <div class="card">
+            <div class="category">Bebidas calientes</div>
+            <div class="item">
+              <div class="item-name">CAFÉ</div>
+              <div class="controls"><span>Q3</span><input class="qty" type="number" min="0" value="0" data-name="Café" data-price="3"><button class="add">Añadir</button></div>
+            </div>
+            <div class="item">
+              <div class="item-name">CHOCOLATE</div>
+              <div class="controls"><span>Q5</span><input class="qty" type="number" min="0" value="0" data-name="Chocolate" data-price="5"><button class="add">Añadir</button></div>
+            </div>
+          </div>
+
+          <!-- Bebidas frías -->
+          <div class="card">
+            <div class="category">Bebidas frías</div>
+            <div class="item">
+              <div class="item-name">JAMAICA <small>natural</small></div>
+              <div class="controls"><span>Q5</span><input class="qty" type="number" min="0" value="0" data-name="Jamaica" data-price="5"><button class="add">Añadir</button></div>
+            </div>
+            <div class="item">
+              <div class="item-name">COCA COLA</div>
+              <div class="controls"><span>Q5</span><input class="qty" type="number" min="0" value="0" data-name="CocaCola" data-price="5"><button class="add">Añadir</button></div>
+            </div>
+          </div>
+
+          <!-- Degustaciones -->
+          <div class="card">
+            <div class="category">Degustaciones</div>
+            <div class="item">
+              <div class="item-name">PORCION DE TICUCUS</div>
+              <div class="controls"><span>Q8</span><input class="qty" type="number" min="0" value="0" data-name="Ticucus" data-price="8"><button class="add">Añadir</button></div>
+            </div>
+            <div class="item">
+              <div class="item-name">TOSTADAS CON CHOAMIN</div>
+              <div class="controls"><span>Q5</span><input class="qty" type="number" min="0" value="0" data-name="TostadasChoamin" data-price="5"><button class="add">Añadir</button></div>
+            </div>
+            <div class="item">
+              <div class="item-name">NACHOS CON CARNE MOLIDA</div>
+              <div class="controls"><span>Q10</span><input class="qty" type="number" min="0" value="0" data-name="NachosCarne" data-price="10"><button class="add">Añadir</button></div>
+            </div>
+          </div>
+
+          <!-- Postres -->
+          <div class="card">
+            <div class="category">Postres</div>
+            <div class="item">
+              <div class="item-name">DONAS</div>
+              <div class="controls"><span>Q8</span><input class="qty" type="number" min="0" value="0" data-name="Donas" data-price="8"><button class="add">Añadir</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carrito -->
+      <div class="card">
+        <h2>Tu pedido</h2>
+        <div id="cart"><p class="muted">Añade productos del menú.</p></div>
+        <div class="cart-row"><span class="muted">Subtotal</span><strong id="subtotal">Q0.00</strong></div>
+        <div class="cart-row"><span class="muted">Total</span><strong id="total">Q0.00</strong></div>
+        <hr>
+        <label>Nombre del cliente</label><input id="customer" type="text" placeholder="Tu nombre">
+        <label>Método</label>
+        <select id="method">
+          <option value="Mesa">Mesa</option>
+          <option value="Entrega"></option>
+          <option value="Recoger"></option>
+        </select>
+        <label id="extra-label">Mesa </label>
+        <input id="extra" type="text" placeholder="Ej. Mesa 4">
+        <label>Notas</label>
+        <textarea id="notes" placeholder=""></textarea>
+        <button class="submit" id="submit-order">Enviar pedido</button>
+        <div id="order-msg" class="muted" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <!-- Ver pedidos (Admin) -->
+    <section id="tab-ver" class="card" style="display:none">
+      <div class="toolbar">
+        <input id="search" type="text" placeholder="Buscar por nombre o ID" style="max-width:240px">
+        <select id="filter-status">
+          <option value="">Todos</option>
+          <option>Pendiente</option>
+          <option>Preparando</option>
+          <option>Listo</option>
+          <option>Entregado</option>
+        </select>
+        <button class="btn" id="export-csv">Exportar CSV</button>
+        <button class="btn" id="clear-orders">Borrar todo</button>
+      </div>
+      <div style="overflow:auto; max-height:65vh">
+        <table id="orders-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Fecha</th><th>Cliente</th><th>Método</th><th>Detalle</th><th>Total</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MES DEL EMBAJADOR <strong>CAFETERIA JUVENIL</strong>
+  </footer>
+
+  <script>
+    // === Variables ===
+    const storageKey='cafeteria_orders_v1';
+    const idKey='cafeteria_next_id_v1';
+    const getOrders=()=>JSON.parse(localStorage.getItem(storageKey)||'[]');
+    const setOrders=(arr)=>localStorage.setItem(storageKey,JSON.stringify(arr));
+    const nextId=()=>{const n=parseInt(localStorage.getItem(idKey)||'1',10); localStorage.setItem(idKey,String(n+1)); return n;}
+
+    const tabs=document.querySelectorAll('.tab-btn');
+    const tabHacer=document.getElementById('tab-hacer');
+    const tabVer=document.getElementById('tab-ver');
+    tabs.forEach(btn=>btn.addEventListener('click',()=>{
+      tabs.forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+      const t=btn.dataset.tab;
+      if(t==='ver'){
+        const password=prompt('Ingresa la contraseña Admin:');
+        if(password!=='1234'){ alert('Contraseña incorrecta'); tabs.forEach(b=>b.classList.remove('active')); document.querySelector('.tab-btn[data-tab="hacer"]').classList.add('active'); tabHacer.style.display=''; tabVer.style.display='none'; return;}
+      }
+      tabHacer.style.display=t==='hacer'? '':'none';
+      tabVer.style.display=t==='ver'? '':'none';
+      if(t==='ver') renderOrders();
+    }));
+
+    // Carrito
+    const cartEl=document.getElementById('cart');
+    const subtotalEl=document.getElementById('subtotal');
+    const totalEl=document.getElementById('total');
+    const cart=[];
+
+    function formatQ(q){ return 'Q'+q.toFixed(2); }
+
+    function renderCart(){
+      cartEl.innerHTML='';
+      if(cart.length===0){ cartEl.innerHTML='<p class="muted">Añade productos del menú.</p>'; }
+      let subtotal=0;
+      cart.forEach((it,idx)=>{
+        const row=document.createElement('div'); row.className='cart-row';
+        row.innerHTML=`<span>${it.name} x${it.qty}</span><span>${formatQ(it.price*it.qty)} <button data-i="${idx}" class="btn-mini" style="margin-left:8px;">✖</button></span>`;
+        cartEl.appendChild(row); subtotal+=it.price*it.qty;
+      });
+      subtotalEl.textContent=formatQ(subtotal); totalEl.textContent=formatQ(subtotal);
+      cartEl.querySelectorAll('.btn-mini').forEach(btn=>btn.addEventListener('click',()=>{const i=parseInt(btn.dataset.i,10); cart.splice(i,1); renderCart();}));
+    }
+
+    // Función para agregar productos
+    function attachAddButtons(){
+      document.querySelectorAll('.add').forEach(btn=>{
+        btn.onclick = ()=>{
+          const q = btn.previousElementSibling;
+          const qty = parseInt(q.value,10)||0;
+          if(qty <= 0) return;
+          const name = q.dataset.name;
+          const price = parseFloat(q.dataset.price);
+          const existing = cart.find(item=>item.name===name);
+          if(existing){ existing.qty += qty; }
+          else{ cart.push({name, price, qty}); }
+          q.value=0;
+          renderCart();
+        }
+      });
+    }
+    attachAddButtons();
+
+    // Enviar pedido
+    const customerEl=document.getElementById('customer');
+    const methodEl=document.getElementById('method');
+    const extraEl=document.getElementById('extra');
+    const notesEl=document.getElementById('notes');
+    const orderMsg=document.getElementById('order-msg');
+
+    document.getElementById('submit-order').addEventListener('click',()=>{
+      if(cart.length===0){ orderMsg.textContent='Agrega productos al carrito.'; return; }
+      if(!customerEl.value.trim()){ orderMsg.textContent='Escribe tu nombre.'; return; }
+      const subtotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+      const order={id:nextId(),createdAt:new Date().toISOString(),customer:customerEl.value.trim(),method:methodEl.value,extra:extraEl.value.trim(),notes:notesEl.value.trim(),items:cart.slice(),total:subtotal,status:'Pendiente'};
+      const orders=getOrders(); orders.push(order); setOrders(orders);
+      cart.length=0; renderCart(); customerEl.value=''; extraEl.value=''; notesEl.value=''; orderMsg.textContent='Pedido enviado con éxito.';
+    });
+
+    // Admin
+    const ordersTable=document.querySelector('#orders-table tbody');
+    function renderOrders(){
+      const orders=getOrders();
+      const filter=document.getElementById('filter-status').value.toLowerCase();
+      const search=document.getElementById('search').value.toLowerCase();
+      ordersTable.innerHTML='';
+      orders.filter(o=>o.status.toLowerCase().includes(filter) && (o.customer.toLowerCase().includes(search) || String(o.id).includes(search)))
+        .forEach(o=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${o.id}</td><td>${new Date(o.createdAt).toLocaleString()}</td><td>${o.customer}</td><td>${o.method} ${o.extra}</td><td>${o.items.map(it=>it.name+' x'+it.qty).join(', ')}</td><td>${formatQ(o.total)}</td><td><span class="pill ${o.status}">${o.status}</span></td><td><button class="btn" onclick="changeStatus(${o.id})">Cambiar estado</button> <button class="btn" onclick="deleteOrder(${o.id})">Borrar</button></td>`;
+        ordersTable.appendChild(tr);
+      });
+    }
+    window.changeStatus=function(id){const orders=getOrders(); const o=orders.find(x=>x.id===id); const next=prompt('Estado: Pendiente / Preparando / Listo / Entregado',o.status); if(next && ['Pendiente','Preparando','Listo','Entregado'].includes(next)){o.status=next; setOrders(orders); renderOrders();}}
+    window.deleteOrder=function(id){if(confirm('¿Eliminar pedido?')){const orders=getOrders().filter(x=>x.id!==id); setOrders(orders); renderOrders();}}
+    document.getElementById('filter-status').addEventListener('change',renderOrders);
+    document.getElementById('search').addEventListener('input',renderOrders);
+    document.getElementById('clear-orders').addEventListener('click',()=>{if(confirm('¿Eliminar todos los pedidos?')){localStorage.removeItem(storageKey); renderOrders();}});
+    document.getElementById('export-csv').addEventListener('click',()=>{const orders=getOrders(); if(orders.length===0)return alert('No hay pedidos'); let csv='ID,Fecha,Cliente,Método,Detalle,Total,Estado\n'; orders.forEach(o=>{csv+=`${o.id},${o.createdAt},${o.customer},${o.method} ${o.extra},"${o.items.map(i=>i.name+' x'+i.qty).join('|')}",${o.total},${o.status}\n`}); const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pedidos.csv'; a.click();});
+  </script>
+</body>
+</html>
